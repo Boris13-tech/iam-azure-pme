@@ -15,7 +15,11 @@ describe("Vercel configuration (EU-3)", () => {
     expect(config.git?.deploymentEnabled?.main).toBe(false);
   });
 
+  it("keeps the daily retention cron unchanged", () => {
+    expect(config.crons).toEqual([{ path: "/api/internal/retention", schedule: "7 3 * * *" }]);
+  });
+
   it("adds no other setting with a security or routing effect", () => {
-    expect(Object.keys(config).sort()).toEqual(["$schema", "git", "regions"]);
+    expect(Object.keys(config).sort()).toEqual(["$schema", "crons", "git", "regions"]);
   });
 });
