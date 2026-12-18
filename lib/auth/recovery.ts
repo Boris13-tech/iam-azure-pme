@@ -9,6 +9,7 @@ import { CanonicalAdminError } from "../admin/canonical-admin-error";
 import { withTenantDb } from "../db/scoped-client";
 import { CURRENT_WEBAUTHN_CRYPTO } from "../identity";
 import { lockOrganizationActive } from "../organizations/lifecycle";
+import { authorizationModeValid } from "./authorization-mode";
 import { registrationChallenge, verifyPasskeyRegistration, type PasskeyRegistration } from "../provider-adapters/implementations/luxia-local/webauthn-registration";
 
 // First Admin / Break-glass v1, B2: personal recovery codes and the recovery-only session.
@@ -185,6 +186,9 @@ function recoveryEvidence(scope: Scope, person: Person, providerConnectionId: st
 export type RecoverySignIn = Readonly<{ rawToken: string; expiresAt: Date }>;
 
 export async function recoverySignIn(input: { organization: unknown; principalName: unknown; code: unknown }, now = new Date()): Promise<RecoverySignIn | null> {
+  // P5: with no valid mode in Production the recovery session would be refused anyway; refuse first, so that no
+  // single-use recovery code is consumed for nothing. The answer is the same generic refusal as a wrong code.
+  if (!authorizationModeValid()) return null;
   const slug = normalizeOrganizationSlug(input.organization);
   const principalName = normalizePrincipalName(input.principalName);
   const code = normalizeRecoveryCode(input.code);
@@ -277,7 +281,7 @@ export async function completeRecoveryEnrollment(context: RecoveryContext, input
   const transactionId = typeof input.transactionId === "string" && UUID.test(input.transactionId) ? input.transactionId : null;
   const challenge = typeof input.clientDataJSON === "string" ? registrationChallenge(input.clientDataJSON) : null;
   if (!transactionId || !challenge) throw registrationInvalid();
-  let passkey: { credentialId: string; publicKeyPem: string };
+  let passkey: { credentialId: string; publicKeyPem: string; signCount: number };
   try { passkey = verifyPasskeyRegistration({ ...input, expectedChallenge: challenge, expectedOrigin: origin.origin, rpId: origin.rpId }); }
   catch { throw registrationInvalid(); }
   try {
@@ -305,7 +309,7 @@ export async function completeRecoveryEnrollment(context: RecoveryContext, input
         // Attestation "none": the hardware cannot be proven, so it is not claimed.
         hardwareBound: false, userVerificationRequired: true,
         credentialId: passkey.credentialId, publicKey: passkey.publicKeyPem,
-        relyingPartyId: origin.rpId, allowedOrigin: origin.origin, signCount: 0, enrolledAt: now,
+        relyingPartyId: origin.rpId, allowedOrigin: origin.origin, signCount: passkey.signCount, enrolledAt: now,
       } });
       const sessionsRevoked = await tx.session.updateMany({ where: { ...own, revokedAt: null }, data: { revokedAt: now } });
       const audit = { ...scope, actorSubjectId: r.subjectId, targetSubjectId: r.subjectId, result: "SUCCESS" as const };
