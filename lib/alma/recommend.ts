@@ -32,8 +32,8 @@ export type AlmaReport = Readonly<{ almaVersion: 0; mode: "observe_only"; asOf: 
   recommendations: readonly AlmaRecommendation[]; blindSpots: readonly AlmaBlindSpot[] }>;
 
 export function recommend(posture: PostureResponse): AlmaReport {
-  // Only the contract's own widgets, first entry per widget: an unknown id (a newer server during a deploy, a malformed
-  // payload) or an inherited key such as "toString" is ignored, never looked up, so it can neither crash nor be shown.
+  // Only the contract's own widgets, first entry per widget: an unknown widget id (a newer server during a deploy) or an
+  // inherited key such as "toString" is ignored before any lookup. The input itself is the server's typed posture response.
   const widgets = new Map<WidgetId, Widget>();
   for (const w of Object.values(posture.sections).flat())
     if (Object.prototype.hasOwnProperty.call(WIDGETS, w.id) && !widgets.has(w.id)) widgets.set(w.id, w);

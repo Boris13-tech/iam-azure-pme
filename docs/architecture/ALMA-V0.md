@@ -27,7 +27,7 @@ posture. Trust Graph, Policy Engine and the others join when they ship, without 
   permission-scoped, read-only, under RLS, and audited as `DASHBOARD.POSTURE.READ`.
 - **Output:** `AlmaReport` (`lib/alma/recommend.ts`), with `mode: "observe_only"`:
   - `recommendations`: one per attention widget the viewer sees with a count above zero (rebuilt from the sections with the server's own `attentionCount`, never taken from the attention summary), with priority 1 to 3, an action in plain words, and its evidence
-    (widget, count, time of the posture). Order: priority, then count.
+    (widget, count, time of the posture). Order: priority, then count, then widget id.
   - `blindSpots`: widgets the viewer may see but ALMA could not observe (`unavailable`, `not_implemented`).
 - **Never:** a database read, a writer, a new permission, a score, or a word about a restricted widget.
 
@@ -38,7 +38,7 @@ posture. Trust Graph, Policy Engine and the others join when they ship, without 
 | Every attention widget has exactly one rule | `satisfies Record<AttentionId, …>` (a missing rule fails `tsc`) and a test |
 | Recommendations only from what the posture flags, each with evidence | test |
 | Restricted widgets never appear | test |
-| No database, no writer | test: the module references only the posture contract and no network, storage or runtime API by name (a regression guard; review and the CSP `connect-src 'self'` are the boundary) |
+| No database, no writer | test: the module references only the posture contract and no network, storage or runtime API by name (a regression guard, not a sandbox: review is the boundary; the CSP `connect-src 'self'` only stops calls to other origins, not to LUXIA's own APIs, which the server authorizes per viewer) |
 
 ## Not in v0
 
