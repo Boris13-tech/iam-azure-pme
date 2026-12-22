@@ -32,8 +32,11 @@ export type AlmaReport = Readonly<{ almaVersion: 0; mode: "observe_only"; asOf: 
   recommendations: readonly AlmaRecommendation[]; blindSpots: readonly AlmaBlindSpot[] }>;
 
 export function recommend(posture: PostureResponse): AlmaReport {
+  // Defence in depth: recommend only a widget the viewer sees as "ok" in the sections, never one the attention list alone names.
+  const observed = new Set(Object.values(posture.sections).flat().flatMap(w => w.state === "ok" ? [w.id] : []));
   const recommendations = posture.attention
-    .filter((a): a is typeof a & { id: AttentionId } => a.id in ALMA_RULES && a.count > 0)
+    .filter((a): a is typeof a & { id: AttentionId } =>
+      Object.prototype.hasOwnProperty.call(ALMA_RULES, a.id) && observed.has(a.id) && a.count > 0)
     .map(a => ({ id: a.id, priority: ALMA_RULES[a.id].priority as Priority, section: a.section, action: ALMA_RULES[a.id].action,
       evidence: { widgetId: a.id, count: a.count, asOf: posture.asOf } }))
     .sort((x, y) => x.priority - y.priority || y.evidence.count - x.evidence.count || x.id.localeCompare(y.id));

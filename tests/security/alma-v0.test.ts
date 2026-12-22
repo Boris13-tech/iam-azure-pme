@@ -44,8 +44,28 @@ describe("ALMA v0: observe, reason, recommend, never act", () => {
     expect(JSON.stringify(report)).not.toContain("compromised");
   });
 
+  it("filters the attention list itself: no zero count, no unknown or inherited id, nothing the sections do not show as ok", () => {
+    const report = recommend({ ...posture([
+      { id: "auth.lockedLocalIdentities", state: "ok", value: 2 },
+      { id: "access.activeRowsPastValidity", state: "ok", value: 0 },
+      { id: "auth.compromisedLocalAuthenticators", state: "restricted" },
+      { id: "sessions.active", state: "ok", value: 40 },
+    ]), attention: [
+      { id: "auth.lockedLocalIdentities", count: 2, section: "authentication" },
+      { id: "access.activeRowsPastValidity", count: 0, section: "access" },
+      { id: "auth.compromisedLocalAuthenticators", count: 5, section: "authentication" },
+      { id: "sessions.active", count: 40, section: "sessions" },
+      { id: "toString", count: 1, section: "access" },
+    ] as unknown as PostureResponse["attention"] });
+    expect(report.recommendations.map(r => r.id)).toEqual(["auth.lockedLocalIdentities"]);
+    expect(JSON.stringify(report)).not.toContain("compromised");
+  });
+
   it("reads no database and imports no writer: only the posture contract", () => {
     const source = readFileSync("lib/alma/recommend.ts", "utf8");
-    expect(source.match(/^import .+ from "(.+)";$/gm)).toEqual([`import { WIDGETS, type PostureResponse, type SectionId, type WidgetId } from "../dashboard/posture-contract";`]);
+    // Every module reference, whatever its syntax: static, side-effect, dynamic import or require.
+    const modules = [...source.matchAll(/(?:\bfrom|\bimport|\brequire)\s*\(?\s*["'`]([^"'`]+)["'`]/g)].map(m => m[1]);
+    expect(modules).toEqual(["../dashboard/posture-contract"]);
+    expect(source).not.toMatch(/\bimport\s*\(|\brequire\s*\(|\bfetch\s*\(|prisma|XMLHttpRequest|WebSocket/i);
   });
 });

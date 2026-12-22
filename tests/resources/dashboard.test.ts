@@ -27,7 +27,7 @@ describe("Real tenant dashboard", () => {
     const ui = readFileSync("app/dashboard/page.tsx", "utf8");
     expect(ui).not.toMatch(/Opérationnel|recommandations prioritaires|Connexion réussie|il y a|<a>Gérer/);
     // Dashboard v1 renders only the server-gated posture contract (no client-side permission decisions).
-    expect(ui).toContain('fetch("/api/canonical/posture"'); expect(ui).toContain("recommend(data)"); expect(readFileSync("lib/alma/recommend.ts", "utf8")).toContain("posture.attention"); expect(ui).toContain("data.sections[id]");
+    expect(ui).toContain('fetch("/api/canonical/posture"'); expect(ui).toContain('import { recommend } from "../../lib/alma/recommend";'); expect(ui).toContain("const { recommendations, blindSpots } = recommend(data);"); expect(ui.match(/\bfunction recommend\b|\bconst recommend\b|isPermitted|\bWIDGETS\b/)).toBeNull(); expect(ui).toContain("data.sections[id]");
     expect(ui).not.toMatch(/entitlements\.includes/);
     expect(readFileSync("lib/dashboard/posture.ts", "utf8")).toContain("entitlement: { active: true, resourceScopeId: null }");
     expect(readFileSync("lib/platform/context.ts", "utf8")).toContain("entitlement: { active: true, resourceScopeId: null }");
