@@ -44,21 +44,26 @@ describe("ALMA v0: observe, reason, recommend, never act", () => {
     expect(JSON.stringify(report)).not.toContain("compromised");
   });
 
-  it("filters the attention list itself: no zero count, no unknown or inherited id, nothing the sections do not show as ok", () => {
+  it("never trusts the attention list: ids, counts and sections come from the widgets the viewer sees", () => {
     const report = recommend({ ...posture([
       { id: "auth.lockedLocalIdentities", state: "ok", value: 2 },
+      { id: "auth.lockedLocalIdentities", state: "ok", value: 7 },
       { id: "access.activeRowsPastValidity", state: "ok", value: 0 },
       { id: "auth.compromisedLocalAuthenticators", state: "restricted" },
       { id: "sessions.active", state: "ok", value: 40 },
     ]), attention: [
-      { id: "auth.lockedLocalIdentities", count: 2, section: "authentication" },
-      { id: "access.activeRowsPastValidity", count: 0, section: "access" },
-      { id: "auth.compromisedLocalAuthenticators", count: 5, section: "authentication" },
-      { id: "sessions.active", count: 40, section: "sessions" },
-      { id: "toString", count: 1, section: "access" },
-    ] as unknown as PostureResponse["attention"] });
-    expect(report.recommendations.map(r => r.id)).toEqual(["auth.lockedLocalIdentities"]);
+      { id: "auth.lockedLocalIdentities", count: 99, section: "identity" },
+      { id: "access.activeRowsPastValidity", count: 5, section: "access" },
+      { id: "auth.compromisedLocalAuthenticators", count: 5, section: "sessions" },
+    ] });
+    expect(report.recommendations).toEqual([{ id: "auth.lockedLocalIdentities", priority: 2, section: "sessions",
+      action: ALMA_RULES["auth.lockedLocalIdentities"].action, evidence: { widgetId: "auth.lockedLocalIdentities", count: 2, asOf } }]);
     expect(JSON.stringify(report)).not.toContain("compromised");
+  });
+
+  it("ignores an inherited key even when a malformed payload shows it as an ok widget", () => {
+    const sections = { ...posture([]).sections, access: [{ id: "toString", state: "ok", value: 1 }] } as unknown as PostureResponse["sections"];
+    expect(recommend({ ...posture([]), sections }).recommendations).toEqual([]);
   });
 
   it("reads no database and imports no writer: only the posture contract", () => {

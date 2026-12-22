@@ -26,7 +26,7 @@ posture. Trust Graph, Policy Engine and the others join when they ship, without 
 - **Input:** the posture the viewer already received (`PostureResponse`, `lib/dashboard/posture.ts`). That load is already
   permission-scoped, read-only, under RLS, and audited as `DASHBOARD.POSTURE.READ`.
 - **Output:** `AlmaReport` (`lib/alma/recommend.ts`), with `mode: "observe_only"`:
-  - `recommendations`: one per flagged attention widget, with priority 1 to 3, an action in plain words, and its evidence
+  - `recommendations`: one per attention widget the viewer sees with a count above zero (rebuilt from the sections with the server's own `attentionCount`, never taken from the attention summary), with priority 1 to 3, an action in plain words, and its evidence
     (widget, count, time of the posture). Order: priority, then count.
   - `blindSpots`: widgets the viewer may see but ALMA could not observe (`unavailable`, `not_implemented`).
 - **Never:** a database read, a writer, a new permission, a score, or a word about a restricted widget.

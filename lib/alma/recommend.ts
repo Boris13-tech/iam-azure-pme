@@ -2,7 +2,7 @@
 // Input is the posture the viewer already received (lib/dashboard/posture.ts): ALMA reads no database, holds no
 // grant and sees nothing the viewer cannot see. Restricted widgets never appear, not even as a blind spot.
 // ALMA is the orchestrator of the six LUXIA products; v0 starts with Identity. Design: docs/architecture/ALMA-V0.md.
-import { WIDGETS, type PostureResponse, type SectionId, type WidgetId } from "../dashboard/posture-contract";
+import { WIDGETS, attentionCount, type PostureResponse, type SectionId, type WidgetId } from "../dashboard/posture-contract";
 
 type AttentionId = { [K in WidgetId]: (typeof WIDGETS)[K] extends { attention: true } ? K : never }[WidgetId];
 export type Priority = 1 | 2 | 3;
@@ -32,13 +32,15 @@ export type AlmaReport = Readonly<{ almaVersion: 0; mode: "observe_only"; asOf: 
   recommendations: readonly AlmaRecommendation[]; blindSpots: readonly AlmaBlindSpot[] }>;
 
 export function recommend(posture: PostureResponse): AlmaReport {
-  // Defence in depth: recommend only a widget the viewer sees as "ok" in the sections, never one the attention list alone names.
-  const observed = new Set(Object.values(posture.sections).flat().flatMap(w => w.state === "ok" ? [w.id] : []));
-  const recommendations = posture.attention
-    .filter((a): a is typeof a & { id: AttentionId } =>
-      Object.prototype.hasOwnProperty.call(ALMA_RULES, a.id) && observed.has(a.id) && a.count > 0)
-    .map(a => ({ id: a.id, priority: ALMA_RULES[a.id].priority as Priority, section: a.section, action: ALMA_RULES[a.id].action,
-      evidence: { widgetId: a.id, count: a.count, asOf: posture.asOf } }))
+  // Built from the sections the viewer sees, with the server's own definition (attentionCount): the attention list is a
+  // summary of the same data, so ALMA never trusts its ids, counts or sections. One recommendation per widget.
+  const counts = new Map<AttentionId, number>();
+  for (const w of Object.values(posture.sections).flat()) {
+    const count = attentionCount(w); // null for anything that is not an ok attention widget of the contract, inherited keys included
+    if (count !== null && count > 0 && !counts.has(w.id as AttentionId)) counts.set(w.id as AttentionId, count);
+  }
+  const recommendations = [...counts].map(([id, count]) => ({ id, priority: ALMA_RULES[id].priority as Priority,
+    section: WIDGETS[id].section as SectionId, action: ALMA_RULES[id].action, evidence: { widgetId: id, count, asOf: posture.asOf } }))
     .sort((x, y) => x.priority - y.priority || y.evidence.count - x.evidence.count || x.id.localeCompare(y.id));
   // What ALMA could not observe for this viewer: said plainly, never guessed.
   const blindSpots = Object.values(posture.sections).flat().flatMap(w =>
