@@ -61,16 +61,27 @@ describe("ALMA v0: observe, reason, recommend, never act", () => {
     expect(JSON.stringify(report)).not.toContain("compromised");
   });
 
-  it("ignores an inherited key even when a malformed payload shows it as an ok widget", () => {
-    const sections = { ...posture([]).sections, access: [{ id: "toString", state: "ok", value: 1 }] } as unknown as PostureResponse["sections"];
-    expect(recommend({ ...posture([]), sections }).recommendations).toEqual([]);
+  it("ignores unknown ids and inherited keys without crashing, and keeps the first entry per widget", () => {
+    const sections = { ...posture([]).sections, access: [
+      { id: "unknown.widgetFromANewerServer", state: "ok", value: 1 },
+      { id: "unknown.other", state: "unavailable", reason: "QUERY_FAILED" },
+      { id: "toString", state: "ok", value: 1 },
+      { id: "constructor", state: "not_implemented", reason: "X" },
+      { id: "auth.compromisedLocalAuthenticators", state: "restricted" },
+      { id: "auth.compromisedLocalAuthenticators", state: "ok", value: 4 },
+      { id: "auth.entraSignInEvidence", state: "unavailable", reason: "QUERY_FAILED" },
+      { id: "auth.entraSignInEvidence", state: "unavailable", reason: "QUERY_FAILED" },
+    ] } as unknown as PostureResponse["sections"];
+    const report = recommend({ ...posture([]), sections });
+    expect(report.recommendations).toEqual([]);
+    expect(report.blindSpots).toEqual([{ widgetId: "auth.entraSignInEvidence", reason: "QUERY_FAILED" }]);
   });
 
   it("reads no database and imports no writer: only the posture contract", () => {
     const source = readFileSync("lib/alma/recommend.ts", "utf8");
-    // Every module reference, whatever its syntax: static, side-effect, dynamic import or require.
+    // Every literal module reference (static, side-effect, dynamic import, require); a regression guard, not a sandbox.
     const modules = [...source.matchAll(/(?:\bfrom|\bimport|\brequire)\s*\(?\s*["'`]([^"'`]+)["'`]/g)].map(m => m[1]);
     expect(modules).toEqual(["../dashboard/posture-contract"]);
-    expect(source).not.toMatch(/\bimport\s*\(|\brequire\s*\(|\bfetch\s*\(|prisma|XMLHttpRequest|WebSocket/i);
+    expect(source).not.toMatch(/\bimport\s*\(|\brequire\b|\bfetch\b|prisma|XMLHttpRequest|WebSocket|EventSource|sendBeacon|\bRequest\b|localStorage|sessionStorage|indexedDB|\bdocument\.|\bwindow\.|\bprocess\.|\bnavigator\./i);
   });
 });

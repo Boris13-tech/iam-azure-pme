@@ -2,7 +2,7 @@
 // Input is the posture the viewer already received (lib/dashboard/posture.ts): ALMA reads no database, holds no
 // grant and sees nothing the viewer cannot see. Restricted widgets never appear, not even as a blind spot.
 // ALMA is the orchestrator of the six LUXIA products; v0 starts with Identity. Design: docs/architecture/ALMA-V0.md.
-import { WIDGETS, attentionCount, type PostureResponse, type SectionId, type WidgetId } from "../dashboard/posture-contract";
+import { WIDGETS, attentionCount, type PostureResponse, type SectionId, type Widget, type WidgetId } from "../dashboard/posture-contract";
 
 type AttentionId = { [K in WidgetId]: (typeof WIDGETS)[K] extends { attention: true } ? K : never }[WidgetId];
 export type Priority = 1 | 2 | 3;
@@ -32,18 +32,21 @@ export type AlmaReport = Readonly<{ almaVersion: 0; mode: "observe_only"; asOf: 
   recommendations: readonly AlmaRecommendation[]; blindSpots: readonly AlmaBlindSpot[] }>;
 
 export function recommend(posture: PostureResponse): AlmaReport {
-  // Built from the sections the viewer sees, with the server's own definition (attentionCount): the attention list is a
-  // summary of the same data, so ALMA never trusts its ids, counts or sections. One recommendation per widget.
-  const counts = new Map<AttentionId, number>();
-  for (const w of Object.values(posture.sections).flat()) {
-    const count = attentionCount(w); // null for anything that is not an ok attention widget of the contract, inherited keys included
-    if (count !== null && count > 0 && !counts.has(w.id as AttentionId)) counts.set(w.id as AttentionId, count);
-  }
-  const recommendations = [...counts].map(([id, count]) => ({ id, priority: ALMA_RULES[id].priority as Priority,
-    section: WIDGETS[id].section as SectionId, action: ALMA_RULES[id].action, evidence: { widgetId: id, count, asOf: posture.asOf } }))
-    .sort((x, y) => x.priority - y.priority || y.evidence.count - x.evidence.count || x.id.localeCompare(y.id));
+  // Only the contract's own widgets, first entry per widget: an unknown id (a newer server during a deploy, a malformed
+  // payload) or an inherited key such as "toString" is ignored, never looked up, so it can neither crash nor be shown.
+  const widgets = new Map<WidgetId, Widget>();
+  for (const w of Object.values(posture.sections).flat())
+    if (Object.prototype.hasOwnProperty.call(WIDGETS, w.id) && !widgets.has(w.id)) widgets.set(w.id, w);
+  // Built from the widgets with the server's own attentionCount, never from the attention summary.
+  const recommendations = [...widgets.values()].flatMap(w => {
+    const count = attentionCount(w);
+    if (count === null || count <= 0) return [];
+    const id = w.id as AttentionId;
+    return [{ id, priority: ALMA_RULES[id].priority as Priority, section: WIDGETS[id].section as SectionId,
+      action: ALMA_RULES[id].action, evidence: { widgetId: id, count, asOf: posture.asOf } }];
+  }).sort((x, y) => x.priority - y.priority || y.evidence.count - x.evidence.count || x.id.localeCompare(y.id));
   // What ALMA could not observe for this viewer: said plainly, never guessed.
-  const blindSpots = Object.values(posture.sections).flat().flatMap(w =>
+  const blindSpots = [...widgets.values()].flatMap(w =>
     w.state === "unavailable" || w.state === "not_implemented" ? [{ widgetId: w.id, reason: w.reason }] : []);
   return { almaVersion: 0, mode: "observe_only", asOf: posture.asOf, recommendations, blindSpots };
 }

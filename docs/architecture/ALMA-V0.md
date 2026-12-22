@@ -38,7 +38,7 @@ posture. Trust Graph, Policy Engine and the others join when they ship, without 
 | Every attention widget has exactly one rule | `satisfies Record<AttentionId, …>` (a missing rule fails `tsc`) and a test |
 | Recommendations only from what the posture flags, each with evidence | test |
 | Restricted widgets never appear | test |
-| No database, no writer | test: the module imports only the posture contract |
+| No database, no writer | test: the module references only the posture contract and no network, storage or runtime API by name (a regression guard; review and the CSP `connect-src 'self'` are the boundary) |
 
 ## Not in v0
 
