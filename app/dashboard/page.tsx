@@ -5,6 +5,7 @@ import { Activity, AlertTriangle, Boxes, KeyRound, Scale, ShieldCheck, Users } f
 import { RESULT_LABELS, operationLabel } from "../../lib/ui/activity-labels";
 import { OnboardingChecklist } from "./onboarding-checklist";
 import { RecoveryNoticeLink } from "./settings/recovery-codes";
+import { recommend } from "../../lib/alma/recommend";
 import { breakdownTotal, type ActivityEntry, type Breakdown, type PostureResponse, type SectionId, type Widget, type WidgetId } from "../../lib/dashboard/posture-contract";
 
 // Identity security posture: real canonical data only, no score, no estimate.
@@ -168,6 +169,21 @@ function WidgetCard({ widget, attention }: { widget: Exclude<Widget, { state: "r
   </article>;
 }
 
+// ALMA v0 (lib/alma/recommend.ts): recommendations from the posture already loaded; it reads and changes nothing.
+const PRIORITY: Record<1 | 2 | 3, string> = { 1: "Urgent", 2: "Important", 3: "À suivre" };
+function AlmaPanel({ data }: { data: PostureResponse }) {
+  const { recommendations, blindSpots } = recommend(data);
+  return <section className="luxia-panel posture-attention" aria-label="À traiter">
+    <header><h2><AlertTriangle size={18} aria-hidden /> À traiter</h2><small>Recommandations d’ALMA, qui n’agit jamais à votre place</small></header>
+    {recommendations.length === 0
+      ? <p className="posture-muted">Aucun point à traiter.</p>
+      : <ul>{recommendations.map(r => <li key={r.id} className={`p${r.priority}`}><b>{fr(r.evidence.count)}</b>
+          <span><strong>{r.action}</strong><small>{PRIORITY[r.priority]}. {LABELS[r.id]}.</small></span>
+          {DRILL[r.id] && <Link href={DRILL[r.id]!}>Voir</Link>}</li>)}</ul>}
+    {blindSpots.length > 0 && <p className="posture-muted">ALMA n’a pas pu observer : {blindSpots.map(b => LABELS[b.widgetId]).join(", ")}.</p>}
+  </section>;
+}
+
 export default function DashboardPage() {
   const [data, setData] = useState<PostureResponse | null>(null);
   const [failed, setFailed] = useState(false);
@@ -188,13 +204,7 @@ export default function DashboardPage() {
     {failed ? <p role="alert" className="posture-alert">Impossible de charger les données. Réessayez dans quelques instants.</p>
       : !data ? <p role="status" className="posture-muted">Chargement...</p> : <>
       {data.viewer.onboardingChecklist && <OnboardingChecklist />}
-      <section className="luxia-panel posture-attention" aria-label="À traiter">
-        <header><h2><AlertTriangle size={18} aria-hidden /> À traiter</h2></header>
-        {data.attention.length === 0
-          ? <p className="posture-muted">Aucun point à traiter.</p>
-          : <ul>{data.attention.map(a => <li key={a.id}><b>{fr(a.count)}</b><span>{LABELS[a.id]}</span>
-              {DRILL[a.id] && <Link href={DRILL[a.id]!}>Voir</Link>}</li>)}</ul>}
-      </section>
+      <AlmaPanel data={data} />
       {(Object.keys(SECTIONS) as SectionId[]).map(id => {
         const widgets = data.sections[id];
         const visible = widgets.filter((w): w is Exclude<Widget, { state: "restricted" }> => w.state !== "restricted");

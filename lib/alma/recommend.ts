@@ -1,7 +1,7 @@
 // ALMA v0: observe, reason, recommend. Never acts.
 // Input is the posture the viewer already received (lib/dashboard/posture.ts): ALMA reads no database, holds no
 // grant and sees nothing the viewer cannot see. Restricted widgets never appear, not even as a blind spot.
-// Design: docs/architecture/ALMA-V0.md.
+// ALMA is the orchestrator of the six LUXIA products; v0 starts with Identity. Design: docs/architecture/ALMA-V0.md.
 import { WIDGETS, type PostureResponse, type SectionId, type WidgetId } from "../dashboard/posture-contract";
 
 type AttentionId = { [K in WidgetId]: (typeof WIDGETS)[K] extends { attention: true } ? K : never }[WidgetId];
