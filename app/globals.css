@@ -154,6 +154,11 @@ button, input, select, textarea { font: inherit; }
 .posture-attention li b { min-width: 36px; color: var(--warning); font-size: var(--fs-lg); font-weight: 600; }
 .posture-attention li span { flex: 1; color: var(--text); }
 .posture-attention li a { font-size: var(--fs-md); font-weight: 500; color: var(--accent); }
+.posture-attention header small { display: block; margin-top: 2px; font-size: var(--fs-sm); color: var(--text-muted); }
+.posture-attention li span { display: flex; flex-direction: column; gap: 2px; }
+.posture-attention li span strong { font-weight: 500; }
+.posture-attention li span small { font-size: var(--fs-sm); color: var(--text-muted); }
+.posture-attention li.p1 b { color: var(--danger); }
 .posture-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; padding: 16px; }
 .posture-widget { min-width: 0; padding: 16px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); transition: border-color .15s, box-shadow .15s; }
 .posture-widget.is-attention { border-color: #fedf89; border-left: 3px solid var(--warning); background: var(--warning-soft); }
