@@ -5,3 +5,153 @@
 a7f5b284485a85fef4094ef06cfd82429672ecac:infra/backup/backup-job.bicep:generic-api-key:26
 # Same public identifier, in the test that checks the file above; branch of #132; reviewed 2026-10-30.
 a7f5b284485a85fef4094ef06cfd82429672ecac:tests/security/backup-on-azure.test.ts:generic-api-key:91
+
+# Known test-password baseline, reviewed 2026-12-27: written test passwords already public (rules postgres-uri-password and
+# sql-role-password). The operator compared each value, masked, with every Production and Staging role: no match.
+# New written passwords are refused: generate them at run time instead of adding entries here.
+# test URI on a fictitious remote host; matches no Production or Staging role.
+162e9019eeabf760ab746b1cf89928ca826e2510:tests/security/monitoring-error-reporter.test.ts:postgres-uri-password:59
+# local CI or development database; matches no Production or Staging role.
+165e11f44d850b72c1b94018618199bbd74fe231:.github/workflows/ci.yml:postgres-uri-password:29
+# local CI or development database; matches no Production or Staging role.
+1d48568f1692af8ca04657193985f1a89fdf4d97:.github/workflows/production-activation-gate.yml:postgres-uri-password:72
+# local CI or development database; matches no Production or Staging role.
+3d16dde234c7035a4d456fe5fc0973e21a939609:.github/workflows/ci.yml:postgres-uri-password:339
+# local CI or development database; matches no Production or Staging role.
+3d16dde234c7035a4d456fe5fc0973e21a939609:.github/workflows/ci.yml:postgres-uri-password:341
+# local CI or development database; matches no Production or Staging role.
+3d16dde234c7035a4d456fe5fc0973e21a939609:.github/workflows/ci.yml:postgres-uri-password:343
+# local CI or development database; matches no Production or Staging role.
+3d16dde234c7035a4d456fe5fc0973e21a939609:.github/workflows/ci.yml:postgres-uri-password:344
+# local CI or development database; matches no Production or Staging role.
+52a26abbbcada05ad58fd878fdd50178a5c00e58:.github/workflows/staging-soak.yml:postgres-uri-password:39
+# local CI or development database; matches no Production or Staging role.
+560bd12aeae6a2da400910fa37f498b7ac3efb9d:.github/workflows/ci.yml:postgres-uri-password:190
+# local CI or development database; matches no Production or Staging role.
+560bd12aeae6a2da400910fa37f498b7ac3efb9d:.github/workflows/ci.yml:postgres-uri-password:191
+# test URI on a fictitious remote host; matches no Production or Staging role.
+57f2ddf5e3ff097804ca3d2fc3aecc5d2dccb451:tests/security/monitoring-error-reporter.test.ts:postgres-uri-password:59
+# local CI or development database; matches no Production or Staging role.
+59a52d66323d86d030595b09c9be00cbc00cc05b:scripts/e2e-http.ts:postgres-uri-password:15
+# SQL role literal of the CI test database; matches no Production or Staging role.
+59fff72a90a59e926efebe5f8058e14047940b8a:.github/workflows/ci.yml:sql-role-password:65
+# local CI or development database; matches no Production or Staging role.
+64e69d0b944cecd8eb246342d22e8fc2986003e1:.github/workflows/ci.yml:postgres-uri-password:131
+# local CI or development database; matches no Production or Staging role.
+64e69d0b944cecd8eb246342d22e8fc2986003e1:.github/workflows/ci.yml:postgres-uri-password:132
+# local CI or development database; matches no Production or Staging role.
+64e69d0b944cecd8eb246342d22e8fc2986003e1:.github/workflows/ci.yml:postgres-uri-password:184
+# local CI or development database; matches no Production or Staging role.
+64e69d0b944cecd8eb246342d22e8fc2986003e1:.github/workflows/ci.yml:postgres-uri-password:192
+# local CI or development database; matches no Production or Staging role.
+64e69d0b944cecd8eb246342d22e8fc2986003e1:.github/workflows/ci.yml:postgres-uri-password:193
+# SQL role literal of the CI test database; matches no Production or Staging role.
+64e69d0b944cecd8eb246342d22e8fc2986003e1:scripts/ci/bootstrap-app-user.sql:sql-role-password:9
+# local CI or development database; matches no Production or Staging role.
+6600bef7951dbe8a0ea6413ebf944a6e35e01670:.github/workflows/ci.yml:postgres-uri-password:226
+# CI script URI whose host is set at run time; matches no Production or Staging role.
+6600bef7951dbe8a0ea6413ebf944a6e35e01670:scripts/ci/production-owner-drill.sh:postgres-uri-password:13
+# SQL role literal of the CI test database; matches no Production or Staging role.
+6600bef7951dbe8a0ea6413ebf944a6e35e01670:scripts/ci/production-owner-drill.sh:sql-role-password:23
+# SQL role literal of the CI test database; matches no Production or Staging role.
+6600bef7951dbe8a0ea6413ebf944a6e35e01670:scripts/ci/production-owner-drill.sh:sql-role-password:24
+# local CI or development database; matches no Production or Staging role.
+74931627a0dab1abfc86efa44cd9310893016099:fix-env.js:postgres-uri-password:3
+# local CI or development database; matches no Production or Staging role.
+74931627a0dab1abfc86efa44cd9310893016099:fix-env.js:postgres-uri-password:4
+# SQL role literal of the CI test database; matches no Production or Staging role.
+74931627a0dab1abfc86efa44cd9310893016099:patch-ci.js:sql-role-password:10
+# SQL role literal of the CI test database; matches no Production or Staging role.
+74931627a0dab1abfc86efa44cd9310893016099:patch-ci.js:sql-role-password:12
+# SQL role literal of the CI test database; matches no Production or Staging role.
+74931627a0dab1abfc86efa44cd9310893016099:patch-ci.js:sql-role-password:5
+# SQL role literal of the CI test database; matches no Production or Staging role.
+74931627a0dab1abfc86efa44cd9310893016099:patch-ci2.js:sql-role-password:12
+# SQL role literal of the CI test database; matches no Production or Staging role.
+74931627a0dab1abfc86efa44cd9310893016099:patch-ci2.js:sql-role-password:39
+# SQL role literal of the CI test database; matches no Production or Staging role.
+74931627a0dab1abfc86efa44cd9310893016099:patch-ci3.js:sql-role-password:12
+# SQL role literal of the CI test database; matches no Production or Staging role.
+74931627a0dab1abfc86efa44cd9310893016099:patch-ci3.js:sql-role-password:43
+# local CI or development database; matches no Production or Staging role.
+7c593c939dcd61c7187713e90488bd9d5cbaedcd:.env.example:postgres-uri-password:1
+# local CI or development database; matches no Production or Staging role.
+7c593c939dcd61c7187713e90488bd9d5cbaedcd:.env.example:postgres-uri-password:2
+# local CI or development database; matches no Production or Staging role.
+7c593c939dcd61c7187713e90488bd9d5cbaedcd:.github/workflows/ci.yml:postgres-uri-password:29
+# local CI or development database; matches no Production or Staging role.
+7c593c939dcd61c7187713e90488bd9d5cbaedcd:.github/workflows/ci.yml:postgres-uri-password:30
+# SQL role literal of the CI test database; matches no Production or Staging role.
+7cd474c09ac8039fd97d5027440599afa5a57445:bootstrap.sql:sql-role-password:7
+# local CI or development database; matches no Production or Staging role.
+7cd474c09ac8039fd97d5027440599afa5a57445:scripts/e2e-http.ts:postgres-uri-password:15
+# test URI on a fictitious remote host; matches no Production or Staging role.
+81a7b76e047a4e58432bd4d4c243a7b9c32c7217:tests/security/workflow-input-injection.test.ts:postgres-uri-password:52
+# test URI on a fictitious remote host; matches no Production or Staging role.
+81a7b76e047a4e58432bd4d4c243a7b9c32c7217:tests/security/workflow-input-injection.test.ts:postgres-uri-password:53
+# local CI or development database; matches no Production or Staging role.
+836d33f52907a310e4ed9ab539f565c73196758d:.github/workflows/ci.yml:postgres-uri-password:277
+# local CI or development database; matches no Production or Staging role.
+836d33f52907a310e4ed9ab539f565c73196758d:.github/workflows/ci.yml:postgres-uri-password:278
+# local CI or development database; matches no Production or Staging role.
+8a02e71bb72e51d59a34ce56e6fda59155e415a3:.github/workflows/ci.yml:postgres-uri-password:287
+# local CI or development database; matches no Production or Staging role.
+8a02e71bb72e51d59a34ce56e6fda59155e415a3:.github/workflows/ci.yml:postgres-uri-password:304
+# local CI or development database; matches no Production or Staging role.
+8a02e71bb72e51d59a34ce56e6fda59155e415a3:.github/workflows/ci.yml:postgres-uri-password:305
+# local CI or development database; matches no Production or Staging role.
+8a02e71bb72e51d59a34ce56e6fda59155e415a3:.github/workflows/ci.yml:postgres-uri-password:306
+# SQL role literal of the CI test database; matches no Production or Staging role.
+9bc5b03f61b8c2aa9df0ef908ddbbeee1f7b3e8d:scripts/ci/bootstrap-app-user.sql:sql-role-password:66
+# SQL role literal of the CI test database; matches no Production or Staging role.
+9bc5b03f61b8c2aa9df0ef908ddbbeee1f7b3e8d:tests/security/retention-worker-role-architecture.test.ts:sql-role-password:101
+# local CI or development database; matches no Production or Staging role.
+b3716c26dd156df0db943a4262537ee855804e67:.github/workflows/ci.yml:postgres-uri-password:280
+# test URI on a fictitious remote host; matches no Production or Staging role.
+c531a2094e2cd9c278dac777110db94601f36340:tests/security/monitoring-error-reporter.test.ts:postgres-uri-password:58
+# SQL role literal of the CI test database; matches no Production or Staging role.
+c6adacd2389d3d254088bff73b3ef55923d8b3d9:.github/workflows/ci.yml:sql-role-password:85
+# SQL role literal of the CI test database; matches no Production or Staging role.
+c6adacd2389d3d254088bff73b3ef55923d8b3d9:bootstrap.sql:sql-role-password:7
+# local CI or development database; matches no Production or Staging role.
+ce5dae650e3d938e5c24bf25af616bc5bac2d2cd:.github/workflows/ci.yml:postgres-uri-password:322
+# local CI or development database; matches no Production or Staging role.
+ce5dae650e3d938e5c24bf25af616bc5bac2d2cd:.github/workflows/ci.yml:postgres-uri-password:323
+# local CI or development database; matches no Production or Staging role.
+ce5dae650e3d938e5c24bf25af616bc5bac2d2cd:.github/workflows/ci.yml:postgres-uri-password:325
+# local CI or development database; matches no Production or Staging role.
+ce5dae650e3d938e5c24bf25af616bc5bac2d2cd:.github/workflows/ci.yml:postgres-uri-password:330
+# local CI or development database; matches no Production or Staging role.
+d50d37d559a2b7245d5127e89c771af02f9bae6b:.github/workflows/e2e-passkeys.yml:postgres-uri-password:37
+# local CI or development database; matches no Production or Staging role.
+d50d37d559a2b7245d5127e89c771af02f9bae6b:.github/workflows/e2e-passkeys.yml:postgres-uri-password:38
+# local CI or development database; matches no Production or Staging role.
+d50d37d559a2b7245d5127e89c771af02f9bae6b:.github/workflows/e2e-passkeys.yml:postgres-uri-password:39
+# test URI on a fictitious remote host; matches no Production or Staging role.
+d604a48fa62fbec65676c0423a08645805d67129:tests/provider-adapters/live-certification-preflight.test.ts:postgres-uri-password:20
+# test URI on a fictitious remote host; matches no Production or Staging role.
+d604a48fa62fbec65676c0423a08645805d67129:tests/provider-adapters/live-certification-preflight.test.ts:postgres-uri-password:21
+# local CI or development database; matches no Production or Staging role.
+d9d4ceaf848851c82fa5a2895998370bc74473b1:.github/workflows/ci.yml:postgres-uri-password:109
+# local CI or development database; matches no Production or Staging role.
+d9d4ceaf848851c82fa5a2895998370bc74473b1:.github/workflows/ci.yml:postgres-uri-password:212
+# local CI or development database; matches no Production or Staging role.
+d9d4ceaf848851c82fa5a2895998370bc74473b1:.github/workflows/ci.yml:postgres-uri-password:282
+# SQL role literal of the CI test database; matches no Production or Staging role.
+d9d4ceaf848851c82fa5a2895998370bc74473b1:scripts/ci/bootstrap-app-user.sql:sql-role-password:66
+# SQL role literal of the CI test database; matches no Production or Staging role.
+d9d4ceaf848851c82fa5a2895998370bc74473b1:scripts/ci/bootstrap-app-user.sql:sql-role-password:68
+# SQL role literal of the CI test database; matches no Production or Staging role.
+d9d4ceaf848851c82fa5a2895998370bc74473b1:tests/security/retention-worker-role-architecture.test.ts:sql-role-password:61
+# local CI or development database; matches no Production or Staging role.
+e3a1e44722757f431dade97d404f1cf79e304df8:tests/e2e/support/local-db.ts:postgres-uri-password:9
+# SQL role literal of the CI test database; matches no Production or Staging role.
+e4f0b313cf2038fb6d78eb856a5caafc41f3a9ec:fix-ci.js:sql-role-password:5
+# SQL role literal of the CI test database; matches no Production or Staging role.
+e4f0b313cf2038fb6d78eb856a5caafc41f3a9ec:fix-ci.js:sql-role-password:6
+# SQL role literal of the CI test database; matches no Production or Staging role.
+f31f2be9085c331e71dad168951b9f8024d0f9c2:tests/security/retention-invitations-pseudonymization-architecture.test.ts:sql-role-password:138
+# CI script URI whose host is set at run time; matches no Production or Staging role.
+f4127afe323b9357c414b5383cd6fc83b286f397:scripts/ci/production-owner-drill.sh:postgres-uri-password:14
+# test URI on a fictitious remote host; matches no Production or Staging role.
+f779a80692d52730a666e2e85266375ced8b5079:tests/security/monitoring-error-reporter.test.ts:postgres-uri-password:103
