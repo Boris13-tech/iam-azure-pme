@@ -44,7 +44,30 @@ jobs:
         # pull request adds never applies to its own scan; on main, the repository's own. A throwaway repository tries all
         # three ways (inline comment, config, ignore file), with a random token, on every run. A change to this job itself
         # is not stopped here: the trusted copy in secret-scan-trusted.yml runs the base branch definition instead.
-        printf '[extend]\nuseDefault = true\n' > "$RUNNER_TEMP/gitleaks.toml"
+        # Two rules on top of the defaults: a PostgreSQL URI with a written password, and a SQL role password literal.
+        # A variable (${VAR}, $VAR, :'var') never matches. No path is excluded: a real leak in tests/ must be seen.
+        cat > "$RUNNER_TEMP/gitleaks.toml" <<'TOML'
+        [extend]
+        useDefault = true
+        [[rules]]
+        id = "postgres-uri-password"
+        description = "PostgreSQL URI with a written password"
+        regex = '''postgres(?:ql)?://[^:@/\s]+:([^@\s'"<>]{4,})@'''
+        secretGroup = 1
+        [[rules.allowlists]]
+        description = "A variable reference names the password; it is not one"
+        regexTarget = "secret"
+        regexes = ['''^(?:\$\{[^{}\s]+\}|\$[A-Za-z_][A-Za-z0-9_]*|\{[A-Za-z_][A-Za-z0-9_.]*\})$''']
+        [[rules]]
+        id = "sql-role-password"
+        description = "SQL role password literal"
+        regex = "(?i)PASSWORD\\s+'([^'%<]{6,})'"
+        secretGroup = 1
+        [[rules.allowlists]]
+        description = "A variable reference names the password; it is not one"
+        regexTarget = "secret"
+        regexes = ['''^(?:\$\{[^{}\s]+\}|\$[A-Za-z_][A-Za-z0-9_]*|\{[A-Za-z_][A-Za-z0-9_.]*\})$''']
+        TOML
         trusted="$RUNNER_TEMP/trusted.gitleaksignore"
         if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
           if git cat-file -e "origin/$GITHUB_BASE_REF:.gitleaksignore" 2>/dev/null; then
@@ -66,6 +89,9 @@ jobs:
         git init -q "$canary"
         printf 'token=ghp_%s # gitleaks:allow\n' "$(openssl rand -hex 18)" > "$canary/a.txt"
         printf '[allowlist]\npaths = ["a"]\n' > "$canary/.gitleaks.toml"
+        q="'"; printf 'postgresql://canary:%s@db.example.test/x\nALTER ROLE canary PASSWORD %s%s%s;\n' "a\$$(openssl rand -hex 12)" "$q" "a\$$(openssl rand -hex 12)" "$q" > "$canary/b.txt"
+        # Variable references are not passwords: the scan must not report them.
+        printf 'postgresql://canary:${PW}@db.example.test/x\npostgresql://canary:$PW@db.example.test/x\nALTER ROLE canary PASSWORD %s$PW%s;\n' "$q" "$q" > "$canary/c.txt"
         git -C "$canary" add -A
         git -C "$canary" -c user.name=canary -c user.email=canary@example.test commit -q -m canary
         # The canary also plants an ignore entry for its own token, as a pull request could.
@@ -76,6 +102,12 @@ jobs:
           echo "The scan missed its canary"
           exit 1
         fi
+        for rule in postgres-uri-password sql-role-password; do
+          if [ "$(jq --arg r "$rule" '[.[] | select(.RuleID == $r)] | length' "$RUNNER_TEMP/canary.json")" != "1" ]; then
+            echo "The scan did not report exactly its one $rule canary"
+            exit 1
+          fi
+        done
         scan . "$RUNNER_TEMP/gitleaks.json" "$trusted"
         count=$(jq 'length' "$RUNNER_TEMP/gitleaks.json")
         echo "Findings: $count"
