@@ -67,5 +67,5 @@ Ce dépôt contient le code source de l'application de gestion des identités (I
 1. Allez dans l'inscription de l'application.
 2. Ajoutez la permission `User.ReadWrite.All` depuis "Microsoft Graph" de type "Application" (et non Déléguée).
 3. Accordez le consentement d'administrateur.
-4. Remplissez `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID` et `GRAPH_CLIENT_SECRET` dans le fichier `.env`.
+4. Pour chaque connexion Entra, remplissez `ENTRA_CONNECTION_<ID>_GRAPH_CLIENT_ID` et `ENTRA_CONNECTION_<ID>_GRAPH_CLIENT_SECRET` dans le fichier `.env`, où `<ID>` est l'identifiant de la connexion en majuscules (caractères non alphanumériques remplacés par `_`). Le tenant Graph est toujours celui de la connexion. En Production, Graph refuse les secrets lus dans l'environnement.
 
