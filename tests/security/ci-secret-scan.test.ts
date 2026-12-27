@@ -74,4 +74,17 @@ describe("CI secret scan (gitleaks)", () => {
     for (const entry of entries) expect(entry).toMatch(/^[0-9a-f]{40}:[^:]+:[a-z0-9-]+:\d+$/);
     expect(lines.filter((l) => l.startsWith("#")).length).toBeGreaterThan(entries.length);
   });
+  it("both scans refuse written PostgreSQL and SQL passwords, with no excluded path, and each run proves both rules", () => {
+    const trusted = readFileSync(".github/workflows/secret-scan-trusted.yml", "utf8").replace(/\r\n/g, "\n");
+    const config = (text: string) => text.slice(text.indexOf("cat > \"$RUNNER_TEMP/gitleaks.toml\" <<'TOML'"), text.indexOf("        TOML\n"));
+    expect(config(job).length).toBeGreaterThan(100);
+    expect(config(trusted)).toBe(config(job)); // the same rules in both scans
+    for (const id of ["postgres-uri-password", "sql-role-password"]) {
+      expect(config(job)).toContain(`id = "${id}"`);
+      for (const text of [job, trusted]) expect(text).toContain("for rule in postgres-uri-password sql-role-password; do");
+    }
+    expect(config(job)).toContain("useDefault = true");
+    expect(config(job)).not.toMatch(/allowlist|paths\s*=|stopwords/i); // a real leak in tests/ must be seen
+    for (const text of [job, trusted]) expect(text).toContain(`> "$canary/b.txt"`);
+  });
 });
