@@ -84,7 +84,17 @@ describe("CI secret scan (gitleaks)", () => {
       for (const text of [job, trusted]) expect(text).toContain("for rule in postgres-uri-password sql-role-password; do");
     }
     expect(config(job)).toContain("useDefault = true");
-    expect(config(job)).not.toMatch(/allowlist|paths\s*=|stopwords/i); // a real leak in tests/ must be seen
-    for (const text of [job, trusted]) expect(text).toContain(`> "$canary/b.txt"`);
+    // A real leak in tests/ must be seen: no excluded path or stopword. The only exception is a variable reference,
+    // matched against the whole captured value, never against a file.
+    expect(config(job)).not.toMatch(/paths\s*=|stopwords|^\s*\[allowlist\]|^\s*\[\[allowlists\]\]/im);
+    expect(config(job).match(/\[\[rules\.allowlists\]\]/g)).toHaveLength(2);
+    expect(config(job).match(/regexTarget = "secret"/g)).toHaveLength(2);
+    expect(config(job)).toContain(String.raw`regexes = ['''^(?:\$\{[^{}\s]+\}|\$[A-Za-z_][A-Za-z0-9_]*|\{[A-Za-z_][A-Za-z0-9_.]*\})$''']`);
+    for (const text of [job, trusted]) {
+      expect(text).toContain(String.raw`"a\$$(openssl rand -hex 12)"`); // a literal containing "$" must be reported
+      expect(text).toContain(`> "$canary/b.txt"`);
+      expect(text).toContain(`> "$canary/c.txt"`); // variable references must not be
+      expect(text).toContain(`length' "$RUNNER_TEMP/canary.json")" != "1" ]; then`);
+    }
   });
 });
