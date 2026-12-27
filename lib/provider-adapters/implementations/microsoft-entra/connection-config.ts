@@ -62,15 +62,10 @@ export class PrismaMicrosoftEntraConnectionConfigResolver
       "ENTRA_AUTH_CLIENT_SECRET",
     ]);
 
-    const graphClientId = firstValue([
-      `${scopedPrefix}_GRAPH_CLIENT_ID`,
-      "GRAPH_CLIENT_ID",
-      "NEXT_PUBLIC_GRAPH_CLIENT_ID",
-    ]);
-    const graphSecretKey = firstPresentKey([
-      `${scopedPrefix}_GRAPH_CLIENT_SECRET`,
-      "GRAPH_CLIENT_SECRET",
-    ]);
+    // Graph acts with application permissions inside one customer directory: its identity and secret are this
+    // connection's own, never a shared global value, and its tenant is the connection's directory only.
+    const graphClientId = firstValue([`${scopedPrefix}_GRAPH_CLIENT_ID`]);
+    const graphSecretKey = firstPresentKey([`${scopedPrefix}_GRAPH_CLIENT_SECRET`]);
 
     return {
       organizationId: context.organizationId,
@@ -80,12 +75,7 @@ export class PrismaMicrosoftEntraConnectionConfigResolver
       redirectUri: `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/auth/callback`,
       oidcClientId,
       oidcClientSecret: oidcSecretKey ? { key: oidcSecretKey } : undefined,
-      graphTenantId:
-        firstValue([
-          `${scopedPrefix}_GRAPH_TENANT_ID`,
-          "GRAPH_TENANT_ID",
-          "NEXT_PUBLIC_GRAPH_TENANT_ID",
-        ]) || connection.externalScopeId,
+      graphTenantId: connection.externalScopeId,
       graphClientId,
       graphClientSecret: graphSecretKey ? { key: graphSecretKey } : undefined,
     };

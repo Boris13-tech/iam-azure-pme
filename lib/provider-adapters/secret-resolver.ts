@@ -66,6 +66,8 @@ export class SecretLease {
 }
 
 export interface SecretResolver {
+  /** Store type, read by the Production guard (secret-stores/runtime-guard.ts); absent means unknown, refused there. */
+  readonly kind?: string;
   withSecret<T>(
     context: ProviderOperationContext,
     reference: SecretReference,

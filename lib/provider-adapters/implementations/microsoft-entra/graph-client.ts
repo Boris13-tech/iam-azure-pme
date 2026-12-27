@@ -6,6 +6,7 @@ import {
   type ProviderOperationContext,
   type SecretResolver,
 } from "../..";
+import { assertSecretStoreAllowed } from "../../infrastructure/secret-stores/runtime-guard";
 import type {
   MicrosoftEntraConnectionConfig,
   MicrosoftEntraCreatedUser,
@@ -154,6 +155,9 @@ export class MicrosoftGraphGateway implements MicrosoftEntraGraphGateway {
     config: MicrosoftEntraConnectionConfig,
     action: (client: Client) => Promise<T>,
   ): Promise<T> {
+    // Graph only (F3): an application credential in a customer directory never comes from the process environment
+    // in Production. Sign-in keeps its own path; it does not reach this gateway.
+    assertSecretStoreAllowed(this.secrets);
     if (!config.graphClientId || !config.graphTenantId || !config.graphClientSecret) {
       throw new ProviderAdapterError({
         code: "MISCONFIGURED",
