@@ -82,8 +82,15 @@ describe("Microsoft Graph connection scope", () => {
     const secrets = new EnvironmentSecretResolver();
     const read = vi.spyOn(secrets, "withSecret");
     const gateway = new MicrosoftGraphGateway(secrets);
-    await expect(gateway.listUsers(context("conn-a"), await resolver.resolve(context("conn-a"))))
-      .rejects.toThrow("PRODUCTION_SECRET_STORE_REQUIRED");
+    const env = process.env;
+    const names: PropertyKey[] = [];
+    process.env = new Proxy(env, { get: (target, name) => { names.push(name); return Reflect.get(target, name); },
+      has: (target, name) => { names.push(name); return Reflect.has(target, name); } });
+    try {
+      await expect(gateway.listUsers(context("conn-a"), await resolver.resolve(context("conn-a"))))
+        .rejects.toThrow("PRODUCTION_SECRET_STORE_REQUIRED");
+    } finally { process.env = env; }
+    expect(names).not.toContain("ENTRA_CONNECTION_CONN_A_GRAPH_CLIENT_SECRET");
     expect(read).not.toHaveBeenCalled();
     expect(msal.built).toHaveLength(0);
   });

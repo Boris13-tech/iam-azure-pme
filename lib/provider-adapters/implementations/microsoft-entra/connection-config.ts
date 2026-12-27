@@ -65,7 +65,8 @@ export class PrismaMicrosoftEntraConnectionConfigResolver
     // Graph acts with application permissions inside one customer directory: its identity and secret are this
     // connection's own, never a shared global value, and its tenant is the connection's directory only.
     const graphClientId = firstValue([`${scopedPrefix}_GRAPH_CLIENT_ID`]);
-    const graphSecretKey = firstPresentKey([`${scopedPrefix}_GRAPH_CLIENT_SECRET`]);
+    // Name only: the secret is never inspected here, so the gateway's store guard runs before any read of it.
+    const graphSecretKey = graphClientId ? `${scopedPrefix}_GRAPH_CLIENT_SECRET` : undefined;
 
     return {
       organizationId: context.organizationId,
